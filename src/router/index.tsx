@@ -7,6 +7,7 @@ import GEODemo from '../pages/fullPage/GEODemo';
 import GEOExample from '../pages/fullPage/GEOExample';
 import GEOOptimizer from '../pages/fullPage/GEOOptimizer';
 import GEODashboard from '../pages/fullPage/GEODashboard';
+import GEOWriter from '../pages/fullPage/GEOWriter';
 
 const AppRouter = () => {
   return (
@@ -17,6 +18,7 @@ const AppRouter = () => {
         <Route path="/geo-example" element={<GEOExample />} />
         <Route path="/geo-optimizer" element={<GEOOptimizer />} />
         <Route path="/geo-dashboard" element={<GEODashboard />} />
+        <Route path="/geo-writer" element={<GEOWriter />} />
       </Routes>
     </Router>
   );

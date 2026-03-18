@@ -16,6 +16,7 @@
 | **内容分析器** | 从 6 个维度分析内容：完整性、丰富度、新鲜度、权威性、兼容性、AI 可读性 |
 | **llms.txt 生成器** | 创建 AI 友好的网站描述，便于爬虫抓取 |
 | **URL 内容获取器** | 获取和分析任意 URL 的内容 |
+| **GEO 文章生成器** | 输入网址，AI 生成多篇不同风格的文章，Tab 切换，一键复制发布 |
 
 ### 🤖 AI 集成
 
@@ -78,7 +79,8 @@ src/
         ├── GEODemo.tsx       # GEO 工具演示
         ├── GEOOptimizer.tsx  # AI 驱动的优化器
         ├── GEOExample.tsx    # 交互式工作流示例
-        └── GEODashboard.tsx  # 结果仪表板
+        ├── GEODashboard.tsx   # 结果仪表板
+        └── GEOWriter.tsx      # 多风格文章生成器
 ```
 
 ## 路由
@@ -90,6 +92,7 @@ src/
 | `/geo-example` | 交互式 GEO 工作流示例 |
 | `/geo-optimizer` | AI 驱动的内容优化器（支持 MiniMax API） |
 | `/geo-dashboard` | 优化结果和统计仪表板 |
+| `/geo-writer` | GEO 文章生成器（输入网址，多风格文章，Tab 切换，一键复制） |
 
 ## 配置
 

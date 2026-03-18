@@ -16,6 +16,7 @@ A comprehensive Generative Engine Optimization (GEO) toolkit built with React, R
 | **Content Analyzer** | Analyze your content across 6 dimensions: Completeness, Richness, Freshness, Authority, Compatibility, AI Readability |
 | **llms.txt Generator** | Create AI-friendly website descriptions for better crawling |
 | **URL Content Fetcher** | Fetch and analyze content from any URL |
+| **GEO Writer** | Generate multiple AI-optimized articles in different styles from a URL, with one-click copy |
 
 ### 🤖 AI Integration
 
@@ -78,7 +79,8 @@ src/
         ├── GEODemo.tsx       # Main GEO tools demo
         ├── GEOOptimizer.tsx   # AI-powered optimizer
         ├── GEOExample.tsx     # Interactive workflow example
-        └── GEODashboard.tsx  # Results dashboard
+        ├── GEODashboard.tsx   # Results dashboard
+        └── GEOWriter.tsx      # Multi-style article generator with URL input
 ```
 
 ## Routes
@@ -90,6 +92,7 @@ src/
 | `/geo-example` | Interactive GEO workflow example |
 | `/geo-optimizer` | AI-powered content optimizer with MiniMax API |
 | `/geo-dashboard` | Optimization results and statistics dashboard |
+| `/geo-writer` | Generate multiple GEO-optimized articles from URL with different styles (Tab-separated, one-click copy) |
 
 ## Configuration
 

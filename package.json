@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "rspack serve",
-    "build": "rspack build"
+    "build": "rspack build",
+    "server": "node server/index.js",
+    "server:install": "cd server && npm install"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",

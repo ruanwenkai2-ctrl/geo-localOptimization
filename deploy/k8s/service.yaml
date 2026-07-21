@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: geo-toolkit
+  namespace: fundus-ext-prod
+  labels:
+    app: geo-toolkit
+spec:
+  type: ClusterIP                # 默认对内,经 Ingress 暴露;若直接用 LoadBalancer 改这里
+  selector:
+    app: geo-toolkit
+  ports:
+    - name: http
+      port: 80                   # Service 对集群内暴露 80
+      targetPort: 4000           # 转到容器 4000(Express)
+      protocol: TCP

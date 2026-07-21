@@ -1,12 +1,15 @@
 import * as React from "react"
+import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export interface NeonButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   color?: "blue" | "pink" | "green" | "purple" | "orange" | "red"
+  variant?: "default" | "outline"
+  loading?: boolean
 }
 
 const NeonButton = React.forwardRef<HTMLButtonElement, NeonButtonProps>(
-  ({ className, color = "blue", ...props }, ref) => {
+  ({ className, color = "blue", variant = "default", loading = false, disabled, children, ...props }, ref) => {
     const colorStyles = {
       blue: {
         bg: "bg-blue-500/10",
@@ -59,23 +62,30 @@ const NeonButton = React.forwardRef<HTMLButtonElement, NeonButtonProps>(
     }
 
     const style = colorStyles[color]
+    const isOutline = variant === "outline"
 
     return (
       <button
         ref={ref}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={cn(
           "relative inline-flex items-center justify-center px-6 py-3 text-sm font-medium transition-all duration-300",
           "border rounded-lg uppercase tracking-wider",
           "hover:translate-y-[-2px]",
-          style.bg,
+          "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0",
+          isOutline ? "bg-transparent" : style.bg,
           style.border,
           style.text,
-          style.shadow,
-          style.shadowHover,
+          isOutline ? "" : style.shadow,
+          isOutline ? "" : style.shadowHover,
           className
         )}
         {...props}
-      />
+      >
+        {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+        {children}
+      </button>
     )
   }
 )

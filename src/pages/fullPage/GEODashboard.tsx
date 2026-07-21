@@ -4,10 +4,10 @@ import React, { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { NeonButton } from "@/components/ui/neon-button"
-import { Badge } from "lucide-react"
-import { 
-  BarChart3, TrendingUp, TrendingDown, Eye, Clock, Globe, 
-  Sparkles, ArrowUp, ArrowDown, Activity, PieChart, Search, Calendar
+import { Badge } from "@/components/ui/badge"
+import {
+  BarChart3, TrendingUp, TrendingDown, Eye, Clock, Globe,
+  Sparkles, ArrowUp, ArrowDown, ArrowRight, Activity, PieChart, Search, Calendar
 } from "lucide-react"
 
 interface OptimizationData {

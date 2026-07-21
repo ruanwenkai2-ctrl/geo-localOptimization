@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geo-toolkit
+  namespace: fundus-ext-prod            # 例如: airdoc / fundus-ext-prod;运维填入
+  labels:
+    app: geo-toolkit
+spec:
+  replicas: 2                           # 生产至少 2 副本,滚动更新不中断
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: geo-toolkit
+  template:
+    metadata:
+      labels:
+        app: geo-toolkit
+    spec:
+      # imagePullSecrets:               # 私有 registry 拉镜像凭据;阿里云 ACR 一般在 namespace 默认 sa 上挂好了
+      #   - name: aliyun-registry
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: server_env
+                    operator: In
+                    values:
+                      - prod
+      containers:
+        - name: app
+          # Jenkinsfile.groovy 推送的镜像 tag 是 ${BRANCH_TAG}-${COMMIT_ID}
+          # 部署时由 CD/运维替换具体 tag,或用 kustomize/helm 管理
+          image: registry-vpc.cn-beijing.aliyuncs.com/airdoc/geo-toolkit:__IMAGE_TAG__
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 4000
+              protocol: TCP
+          # ConfigMap 注入非敏感配置 + Secret 注入凭据
+          # server/index.js 与 server/oss-config.js 全部走 process.env,无需改代码即可读到
+          envFrom:
+            - configMapRef:
+                name: geo-toolkit-config
+            - secretRef:
+                name: geo-toolkit-secret
+          # 与 Dockerfile 内置 HEALTHCHECK 一致;/api/health 由 server/index.js 提供,返回 {"ok":true}
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            failureThreshold: 30        # 冷启 + 建库迁移给足余量(~60s)
+            periodSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1024Mi"
+          securityContext:
+            # Dockerfile 已切非 root 用户,这里再兜一道
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false   # 生产走 OSS 不写盘;OSS 未配置时会落本地目录,故先 false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+      terminationGracePeriodSeconds: 30
+      # 跨 AZ 容灾,可选;生产强烈建议开
+      # affinity:
+      #   podAntiAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         podAffinityTerm:
+      #           labelSelector:
+      #             matchLabels:
+      #               app: geo-toolkit
+      #           topologyKey: topology.kubernetes.io/zone

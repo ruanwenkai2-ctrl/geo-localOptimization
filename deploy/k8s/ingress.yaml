@@ -1,0 +1,33 @@
+# ============================================================
+# Ingress 模板 - 假设集群用 nginx-ingress
+# 如果用 ALB / Higress / Traefik 把 ingressClassName 与 annotations 替换为对应规范
+# ============================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: geo-toolkit
+  namespace: fundus-ext-prod
+  labels:
+    app: geo-toolkit
+  annotations:
+    # 上传图片/文件请求体放大(图库上传单张 ≤ 10MB)
+    nginx.ingress.kubernetes.io/proxy-body-size: "12m"
+    # 后端是 SPA + API,统一一个域不需要重写
+    # nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx              # 改成实际的 ingressClass(ALB/Higress 等需调整)
+  tls:
+    - hosts:
+        - geo.airdoc.com
+      secretName: geo-toolkit-tls       # cert-manager 签发或运维提前导入
+  rules:
+    - host: geo.airdoc.com              # 对外域名,运维按实际替换
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: geo-toolkit
+                port:
+                  number: 80

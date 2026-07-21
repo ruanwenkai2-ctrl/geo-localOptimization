@@ -94,6 +94,20 @@ export default defineConfig({
 		css: false
 	},
 	devServer: {
-		historyApiFallback: true,  // 启用此配置，支持 SPA 路由刷新
+		// 只把非 /api 的请求 fallback 到 index.html;/api/* 走 proxy 转到后端
+		// 若不这样区分,浏览器请求 /api/health 时会被 SPA fallback 吞掉,拿到 index.html
+		historyApiFallback: {
+			rewrites: [
+				{ from: /^\/api\//, to: (ctx: { parsedUrl: { pathname: string | null } }) => ctx.parsedUrl.pathname || "/" }
+			]
+		},
+		proxy: [
+			{
+				context: ["/api"],
+				target: "http://127.0.0.1:4000",
+				changeOrigin: true,
+				secure: false,
+			},
+		],
 	},
 });

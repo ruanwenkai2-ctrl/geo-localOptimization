@@ -1,0 +1,70 @@
+# ============================================================
+# Docker 构建上下文排除清单
+# 目标:① 不让敏感凭据/无关文件进镜像层  ② 缩小构建上下文体积
+# 注意:阶段 1 需要前端源码 + 根 package.json;阶段 2 需要 server/。
+#       node_modules 一律排除(镜像内重新 npm ci)。
+# ============================================================
+
+# ---- 敏感配置(绝不能进镜像) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ---- 版本控制 ----
+.git
+.gitignore
+.gitattributes
+
+# ---- 依赖与构建产物(镜像内会重新 npm ci + build) ----
+node_modules
+server/node_modules
+dist
+build
+server/public
+
+# ---- 运行期本地存储(不应进镜像;生产走 OSS) ----
+server/asset-images
+server/generated-images
+server/knowledge
+
+# ---- 日志 ----
+*.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---- 文档与设计稿(运行期不需要) ----
+docs
+README.md
+README.zh.md
+CLAUDE.md
+*.md
+!server/schema.sql
+*.psd
+*.psb
+*.ai
+*.sketch
+*.fig
+
+# ---- IDE / OS ----
+.idea
+.vscode
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---- Claude / 本地工具 ----
+.claude
+.codegraph
+
+# ---- Docker / CI 自身(避免循环包含) ----
+Dockerfile
+.dockerignore
+docker-compose*.yml
+Jenkinsfile*
+deploy
